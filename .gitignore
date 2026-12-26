@@ -3,9 +3,14 @@
 /build-*/
 CMakeCache.txt
 CMakeFiles/
+CMakeScripts/
+Testing/
 cmake_install.cmake
+install_manifest.txt
 Makefile
 compile_commands.json
+CMakeUserPresets.json
+_deps/
 
 # ARM firmware artefacts
 *.elf
