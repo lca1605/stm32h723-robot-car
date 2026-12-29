@@ -63,6 +63,19 @@ openocd -f interface/stlink.cfg -f target/stm32h7x.cfg \
 `tools/set_pwm_duty.sh <1..99>` thay duty PWM, build lại và tự flash. Công cụ này
 thay đổi source và chỉ dùng trong phiên hiệu chỉnh có kiểm soát.
 
+### Ghi encoder trên Windows
+
+Khi firmware đang chạy và ST-LINK được nối, mở PowerShell tại thư mục dự án rồi
+chạy:
+
+```powershell
+.\tools\read_encoder_log.ps1 -OutputCsv .\logs\encoder.csv -IntervalMs 500
+```
+
+Script chỉ đọc ba mảng encoder qua OpenOCD, không flash và không điều khiển motor.
+Nhấn `Ctrl+C` để dừng; file CSV có `Count`, `Transitions` và `Peak` cho cả sáu
+motor. Có thể giới hạn thời gian, ví dụ `-DurationSeconds 20`.
+
 ## Quy trình phát triển
 
 Mọi chat Codex phải đọc [`AGENTS.md`](AGENTS.md) trước, sau đó đọc toàn bộ

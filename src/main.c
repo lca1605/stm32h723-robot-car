@@ -42,17 +42,6 @@
 #define R_EN_ALL_PIN 0U
 #define L_EN_ALL_PIN 1U
 #define USER_LED_PIN 7U
-#define M1_RPWM_MASK (1UL << 10)
-#define M2_RPWM_MASK (1UL << 14)
-#define M3_RPWM_MASK (1UL << 6)
-#define M4_RPWM_MASK (1UL << 6)
-#define M5_RPWM_MASK (1UL << 5)
-#define M6_RPWM_MASK (1UL << 12)
-#define M1_LPWM_MASK (1UL << 11)
-#define M2_LPWM_MASK (1UL << 13)
-#define M3_LPWM_MASK (1UL << 7)
-#define M4_LPWM_MASK (1UL << 7)
-#define M5_LPWM_MASK (1UL << 6)
 #define MOTOR_E_MASK ((1UL << 5) | (1UL << 6) | (1UL << 10) | (1UL << 11) | (1UL << 13) | (1UL << 14))
 #define MOTOR_A_MASK ((1UL << 6) | (1UL << 7))
 #define MOTOR_C_MASK ((1UL << 6) | (1UL << 7))
@@ -145,12 +134,12 @@ static void sampleEncoders(void)
     const uint32_t idrD = GPIO_IDR(GPIOD_BASE);
     const uint32_t idrE = GPIO_IDR(GPIOE_BASE);
 
-    updateEncoder(0U, (uint8_t)(((idrE >> 8U) & 1UL) | (((idrE >> 9U) & 1UL) << 1U)));
-    updateEncoder(1U, (uint8_t)(((idrE >> 12U) & 1UL) | (((idrE >> 15U) & 1UL) << 1U)));
-    updateEncoder(2U, (uint8_t)(((idrA >> 4U) & 1UL) | (((idrA >> 5U) & 1UL) << 1U)));
-    updateEncoder(3U, (uint8_t)(((idrC >> 10U) & 1UL) | (((idrC >> 11U) & 1UL) << 1U)));
-    updateEncoder(4U, (uint8_t)(((idrE >> 2U) & 1UL) | (((idrE >> 3U) & 1UL) << 1U)));
-    updateEncoder(5U, (uint8_t)(((idrD >> 14U) & 1UL) | (((idrD >> 15U) & 1UL) << 1U)));
+    updateEncoder(0U, (uint8_t)(((idrE >> 2U) & 1UL) | (((idrE >> 3U) & 1UL) << 1U)));
+    updateEncoder(1U, (uint8_t)(((idrA >> 4U) & 1UL) | (((idrA >> 5U) & 1UL) << 1U)));
+    updateEncoder(2U, (uint8_t)(((idrC >> 10U) & 1UL) | (((idrC >> 11U) & 1UL) << 1U)));
+    updateEncoder(3U, (uint8_t)(((idrE >> 8U) & 1UL) | (((idrE >> 9U) & 1UL) << 1U)));
+    updateEncoder(4U, (uint8_t)(((idrD >> 14U) & 1UL) | (((idrD >> 15U) & 1UL) << 1U)));
+    updateEncoder(5U, (uint8_t)(((idrE >> 12U) & 1UL) | (((idrE >> 15U) & 1UL) << 1U)));
 }
 
 static void stopAllMotors(void)
@@ -172,16 +161,14 @@ static void runAllMotors(void)
                       (6UL << 4U) | (1UL << 3U),
                       (1UL << 4U) | (1UL << 8U),
                       0U, PWM_DUTY_TICKS, PWM_DUTY_TICKS, 1U);
-    configurePwmTimer(TIM3_BASE, (6UL << 12U) | (1UL << 11U),
-                      (6UL << 4U) | (1UL << 3U),
-                      (1UL << 4U) | (1UL << 8U),
-                      0U, PWM_DUTY_TICKS, PWM_DUTY_TICKS, 0U);
+    configurePwmTimer(TIM3_BASE, (6UL << 12U) | (1UL << 11U), 0U,
+                      1UL << 4U, 0U, PWM_DUTY_TICKS, 0U, 0U);
     configurePwmTimer(TIM4_BASE, (6UL << 4U) | (1UL << 3U), 0U,
                       1UL, PWM_DUTY_TICKS, 0U, 0U, 0U);
-    configurePwmTimer(TIM8_BASE, (6UL << 12U) | (1UL << 11U), 0U,
-                      1UL << 4U, 0U, PWM_DUTY_TICKS, 0U, 1U);
-    configurePwmTimer(TIM15_BASE, (6UL << 12U) | (1UL << 11U), 0U,
-                      1UL << 4U, 0U, PWM_DUTY_TICKS, 0U, 1U);
+    configurePwmTimer(TIM8_BASE, (6UL << 4U) | (1UL << 3U), 0U,
+                      1UL, PWM_DUTY_TICKS, 0U, 0U, 1U);
+    configurePwmTimer(TIM15_BASE, (6UL << 4U) | (1UL << 3U), 0U,
+                      1UL, PWM_DUTY_TICKS, 0U, 0U, 1U);
 
     GPIO_BSRR(GPIOD_BASE) = 1UL << R_EN_ALL_PIN;
     GPIO_BSRR(GPIOD_BASE) = 1UL << L_EN_ALL_PIN;
@@ -222,12 +209,12 @@ int main(void)
     stopAllMotors();
 
     /* Active forward-direction PWM pins; each opposite PWM remains GPIO LOW. */
-    configurePwmPin(GPIOE_BASE, 11U, 1U); /* M1 LPWM, TIM1_CH2 */
-    configurePwmPin(GPIOE_BASE, 13U, 1U); /* M2 LPWM, TIM1_CH3 */
-    configurePwmPin(GPIOA_BASE, 7U, 2U);  /* M3 LPWM, TIM3_CH2 */
-    configurePwmPin(GPIOC_BASE, 7U, 3U);  /* M4 LPWM, TIM8_CH2 */
-    configurePwmPin(GPIOE_BASE, 6U, 4U);  /* M5 LPWM, TIM15_CH2 */
-    configurePwmPin(GPIOD_BASE, 12U, 2U); /* M6 RPWM, TIM4_CH1 */
+    configurePwmPin(GPIOE_BASE, 5U, 4U);  /* M1 RPWM, TIM15_CH1 */
+    configurePwmPin(GPIOE_BASE, 13U, 1U); /* M6 LPWM, TIM1_CH3 */
+    configurePwmPin(GPIOC_BASE, 6U, 3U);  /* M3 RPWM, TIM8_CH1 */
+    configurePwmPin(GPIOE_BASE, 11U, 1U); /* M4 LPWM, TIM1_CH2 */
+    configurePwmPin(GPIOD_BASE, 12U, 2U); /* M5 RPWM, TIM4_CH1 */
+    configurePwmPin(GPIOA_BASE, 7U, 2U);  /* M2 LPWM, TIM3_CH2 */
     sampleEncoders();
 
     runAllMotors();
